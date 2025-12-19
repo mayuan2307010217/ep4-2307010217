@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if action == 'create' %}录入成绩{% else %}编辑成绩{% endif %} - 学生信息管理系统
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div style="max-width: 700px; margin: 0 auto;">
+        <h2 style="margin-bottom: 30px; color: #2c3e50;">
+            {% if action == 'create' %}录入成绩{% else %}编辑成绩{% endif %}
+        </h2>
+        
+        <form method="POST">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div class="form-group">
+                    <label for="student_id">学生 <span style="color: red;">*</span></label>
+                    <select id="student_id" name="student_id" required>
+                        <option value="">请选择学生</option>
+                        {% for student in students %}
+                        <option value="{{ student[0] }}" {% if score and score[1] == student[0] %}selected{% endif %}>{{ student[2] }} - {{ student[3] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="course_id">课程 <span style="color: red;">*</span></label>
+                    <select id="course_id" name="course_id" required>
+                        <option value="">请选择课程</option>
+                        {% for course in courses %}
+                        <option value="{{ course[0] }}" {% if score and score[2] == course[0] %}selected{% endif %}>{{ course[1] }} - {{ course[2] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div class="form-group">
+                    <label for="score">成绩 <span style="color: red;">*</span></label>
+                    <input type="number" id="score" name="score" required min="0" max="100" step="0.1" 
+                           value="{% if score %}{{ score[3] }}{% endif %}" placeholder="0-100">
+                    <small style="color: #7f8c8d;">请输入0-100之间的数值</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="exam_type">考试类型</label>
+                    <select id="exam_type" name="exam_type">
+                        <option value="期末考试" {% if score and score[6] == '期末考试' %}selected{% endif %}>期末考试</option>
+                        <option value="期中考试" {% if score and score[6] == '期中考试' %}selected{% endif %}>期中考试</option>
+                        <option value="平时成绩" {% if score and score[6] == '平时成绩' %}selected{% endif %}>平时成绩</option>
+                        <option value="实验成绩" {% if score and score[6] == '实验成绩' %}selected{% endif %}>实验成绩</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div class="form-group">
+                    <label for="academic_year">学年</label>
+                    <input type="text" id="academic_year" name="academic_year" 
+                           value="{% if score %}{{ score[4] }}{% else %}2023-2024{% endif %}" 
+                           placeholder="如: 2023-2024">
+                    <small style="color: #7f8c8d;">格式: 2023-2024</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="semester">学期</label>
+                    <select id="semester" name="semester">
+                        <option value="春季学期" {% if score and score[5] == '春季学期' %}selected{% endif %}>春季学期</option>
+                        <option value="秋季学期" {% if score and score[5] == '秋季学期' %}selected{% endif %}>秋季学期</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="remarks">备注</label>
+                <textarea id="remarks" name="remarks" rows="4" 
+                          placeholder="请输入备注信息">{% if score %}{{ score[12] or '' }}{% endif %}</textarea>
+            </div>
+            
+            {% if action == 'create' %}
+            <div class="alert" style="background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <strong>📝 录入说明：</strong>
+                <ul style="margin: 10px 0 0 20px;">
+                    <li>同一学生同一课程同一考试类型只能录入一次成绩</li>
+                    <li>成绩范围为0-100分，支持小数点后一位</li>
+                    <li>录入后可以修改或删除成绩记录</li>
+                </ul>
+            </div>
+            {% endif %}
+            
+            <div class="actions" style="justify-content: center; gap: 20px;">
+                <button type="submit" class="btn btn-success">
+                    {% if action == 'create' %}录入成绩{% else %}更新信息{% endif %}
+                </button>
+                <a href="{{ url_for('scores') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

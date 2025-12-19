@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CORS连接测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .loading { background: #d1ecf1; color: #0c5460; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 5px; }
+        button { padding: 10px 20px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-success { background: #28a745; color: white; }
+    </style>
+</head>
+<body>
+    <h1>🔍 CORS连接测试</h1>
+    
+    <div id="status" class="test loading">正在测试连接...</div>
+    
+    <div class="test">
+        <h3>快速测试</h3>
+        <button class="btn-primary" onclick="testStats()">测试统计接口</button>
+        <button class="btn-primary" onclick="testUsers()">测试用户接口</button>
+        <button class="btn-primary" onclick="testStudents()">测试学生接口</button>
+        <button class="btn-success" onclick="openMainApp()">打开主应用</button>
+    </div>
+    
+    <div class="test">
+        <h3>测试结果</h3>
+        <pre id="results"></pre>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5001/api';
+        let testResults = '';
+
+        function log(message, isError = false) {
+            testResults += (isError ? '❌' : '✅') + ' ' + message + '\n';
+            document.getElementById('results').textContent = testResults;
+        }
+
+        async function testStats() {
+            try {
+                const response = await fetch(`${API_BASE}/stats`);
+                const data = await response.json();
+                log(`统计接口成功: ${data.status}`);
+                document.getElementById('status').className = 'test success';
+                document.getElementById('status').textContent = '✅ 连接成功！CORS已修复';
+            } catch (error) {
+                log(`统计接口失败: ${error.message}`, true);
+                document.getElementById('status').className = 'test error';
+                document.getElementById('status').textContent = '❌ 连接失败';
+            }
+        }
+
+        async function testUsers() {
+            try {
+                const response = await fetch(`${API_BASE}/users`);
+                const data = await response.json();
+                log(`用户接口成功: 获取到 ${data.data ? data.data.length : 0} 个用户`);
+            } catch (error) {
+                log(`用户接口失败: ${error.message}`, true);
+            }
+        }
+
+        async function testStudents() {
+            try {
+                const response = await fetch(`${API_BASE}/students`);
+                const data = await response.json();
+                log(`学生接口成功: 获取到 ${data.data ? data.data.length : 0} 个学生`);
+            } catch (error) {
+                log(`学生接口失败: ${error.message}`, true);
+            }
+        }
+
+        function openMainApp() {
+            window.open('http://localhost:8000', '_blank');
+        }
+
+        // 页面加载时自动测试
+        window.onload = function() {
+            log('开始CORS连接测试...');
+            testStats();
+            setTimeout(testUsers, 500);
+            setTimeout(testStudents, 1000);
+        };
+    </script>
+</body>
+</html>

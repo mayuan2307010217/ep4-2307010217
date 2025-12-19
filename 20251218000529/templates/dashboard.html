@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}仪表板 - 学生信息管理系统{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h2>系统仪表板</h2>
+        <div>
+            <span style="color: #7f8c8d;">欢迎，{{ session.username }}！</span>
+        </div>
+    </div>
+    
+    <div class="dashboard-stats">
+        <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <h3>{{ user_count }}</h3>
+            <p>注册用户</p>
+        </div>
+        
+        <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <h3>{{ student_count }}</h3>
+            <p>学生信息</p>
+        </div>
+        
+        <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <h3>100%</h3>
+            <p>系统运行状态</p>
+        </div>
+        
+        <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+            <h3>24/7</h3>
+            <p>服务可用性</p>
+        </div>
+    </div>
+    
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon">👥</div>
+            <h3>用户管理</h3>
+            <p>管理系统中的所有用户，包括创建、编辑和删除用户信息。</p>
+            <a href="{{ url_for('users') }}" class="btn">管理用户</a>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">🎓</div>
+            <h3>学生管理</h3>
+            <p>管理学生信息，包括基本信息、学业信息等。</p>
+            <a href="{{ url_for('students') }}" class="btn">管理学生</a>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>数据统计</h3>
+            <p>查看系统中的数据统计和分析报告。</p>
+            <a href="#" class="btn btn-secondary">查看统计</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

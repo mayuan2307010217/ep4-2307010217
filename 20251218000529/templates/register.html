@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}用户注册 - 学生信息管理系统{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div style="max-width: 400px; margin: 0 auto;">
+        <h2 style="text-align: center; margin-bottom: 30px; color: #2c3e50;">用户注册</h2>
+        
+        <form method="POST">
+            <div class="form-group">
+                <label for="username">用户名：</label>
+                <input type="text" id="username" name="username" required placeholder="请输入用户名">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">密码：</label>
+                <input type="password" id="password" name="password" required placeholder="请输入密码">
+            </div>
+            
+            <div class="form-group">
+                <label for="confirm_password">确认密码：</label>
+                <input type="password" id="confirm_password" name="confirm_password" required placeholder="请再次输入密码">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">邮箱（可选）：</label>
+                <input type="email" id="email" name="email" placeholder="请输入邮箱地址">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">电话（可选）：</label>
+                <input type="tel" id="phone" name="phone" placeholder="请输入电话号码">
+            </div>
+            
+            <button type="submit" class="btn btn-success" style="width: 100%; padding: 12px;">注册</button>
+        </form>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <p>已有账号？<a href="{{ url_for('login') }}">立即登录</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block title %}成绩管理 - 学生信息管理系统{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h2>📊 成绩管理</h2>
+        <button class="btn btn-success" onclick="openScoreModal()">录入成绩</button>
+    </div>
+    
+    <!-- 高级搜索 -->
+    <div class="search-advanced">
+        <h4 style="margin-bottom: 20px;">🔍 高级搜索</h4>
+        <form method="GET" action="{{ url_for('search_scores') }}" id="scoreSearchForm">
+            <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <input type="text" name="student_name" placeholder="学生姓名" value="{{ search_criteria.student_name or '' }}">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <input type="text" name="student_number" placeholder="学号" value="{{ search_criteria.student_number or '' }}">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <input type="text" name="course_name" placeholder="课程名称" value="{{ search_criteria.course_name or '' }}">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <input type="text" name="course_code" placeholder="课程代码" value="{{ search_criteria.course_code or '' }}">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <input type="text" name="academic_year" placeholder="学年" value="{{ search_criteria.academic_year or '' }}">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <select name="semester">
+                        <option value="">学期</option>
+                        <option value="春季学期" {% if search_criteria.semester == '春季学期' %}selected{% endif %}>春季学期</option>
+                        <option value="秋季学期" {% if search_criteria.semester == '秋季学期' %}selected{% endif %}>秋季学期</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <select name="exam_type">
+                        <option value="">考试类型</option>
+                        <option value="期末考试" {% if search_criteria.exam_type == '期末考试' %}selected{% endif %}>期末考试</option>
+                        <option value="期中考试" {% if search_criteria.exam_type == '期中考试' %}selected{% endif %}>期中考试</option>
+                        <option value="平时成绩" {% if search_criteria.exam_type == '平时成绩' %}selected{% endif %}>平时成绩</option>
+                        <option value="实验" {% if search_criteria.exam_type == '实验' %}selected{% endif %}>实验</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <input type="number" name="min_score" placeholder="最低分" value="{{ search_criteria.min_score or '' }}" step="0.1" min="0" max="100">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <input type="number" name="max_score" placeholder="最高分" value="{{ search_criteria.max_score or '' }}" step="0.1" min="0" max="100">
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn">搜索</button>
+                <a href="{{ url_for('scores') }}" class="btn btn-secondary">清除</a>
+            </div>
+        </form>
+    </div>
+    
+    <!-- 成绩表格 -->
+    <div class="table-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h4>成绩列表 (共 {{ scores|length }} 条记录)</h4>
+        </div>
+        
+        {% if scores %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>学生姓名</th>
+                    <th>学号</th>
+                    <th>课程代码</th>
+                    <th>课程名称</th>
+                    <th>学分</th>
+                    <th>成绩</th>
+                    <th>等级</th>
+                    <th>学年</th>
+                    <th>学期</th>
+                    <th>考试类型</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for score in scores %}
+                <tr>
+                    <td><strong>{{ score[10] }}</strong></td>
+                    <td>{{ score[11] }}</td>
+                    <td>{{ score[12] }}</td>
+                    <td>{{ score[13] }}</td>
+                    <td>{{ score[14] }}</td>
+                    <td style="text-align: center; font-weight: bold; 
+                           {% if score[3] >= 90 %}color: #27ae60;{% elif score[3] >= 80 %}color: #f39c12;{% elif score[3] >= 60 %}color: #3498db;{% else %}color: #e74c3c;{% endif %}">
+                        {{ score[3] }}
+                    </td>
+                    <td style="text-align: center;">
+                        {% set grade_level = '' %}
+                        {% if score[3] >= 95 %}{% set grade_level = 'A+' %}{% elif score[3] >= 90 %}{% set grade_level = 'A' %}
+                        {% elif score[3] >= 85 %}{% set grade_level = 'A-' %}{% elif score[3] >= 82 %}{% set grade_level = 'B+' %}
+                        {% elif score[3] >= 78 %}{% set grade_level = 'B' %}{% elif score[3] >= 75 %}{% set grade_level = 'B-' %}
+                        {% elif score[3] >= 72 %}{% set grade_level = 'C+' %}{% elif score[3] >= 68 %}{% set grade_level = 'C' %}
+                        {% elif score[3] >= 65 %}{% set grade_level = 'C-' %}{% elif score[3] >= 60 %}{% set grade_level = 'D' %}
+                        {% else %}{% set grade_level = 'F' %}{% endif %}
+                        <span style="background-color: {% if grade_level == 'A+' or grade_level == 'A' %}#27ae60{% elif grade_level in ['B+', 'B', 'B-'] %}#3498db{% elif grade_level in ['C+', 'C', 'C-'] %}#f39c12{% else %}#e74c3c{% endif %}; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">
+                            {{ grade_level }}
+                        </span>
+                    </td>
+                    <td>{{ score[4] }}</td>
+                    <td>{{ score[5] }}</td>
+                    <td>{{ score[6] }}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn" onclick="editScore({{ score[0] }})" style="padding: 6px 12px; font-size: 12px; background-color: #f39c12;">
+                                ✏️ 编辑
+                            </button>
+                            <button class="btn btn-danger" onclick="deleteScore({{ score[0] }}, '{{ score[10] }}')" style="padding: 6px 12px; font-size: 12px;">
+                                🗑️ 删除
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="text-align: center; padding: 60px; background-color: #f8f9fa; border-radius: 12px; margin: 20px 0;">
+            <div style="font-size: 64px; margin-bottom: 20px;">📊</div>
+            <h3 style="color: #7f8c8d; margin-bottom: 15px;">暂无成绩数据</h3>
+            <p style="color: #95a5a6; margin-bottom: 25px;">请录入学生成绩或调整搜索条件</p>
+            <button class="btn btn-success" onclick="openScoreModal()">
+                录入第一个成绩
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 成绩录入模态框 -->
+<div id="scoreModal" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 600px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid #ecf0f1;">
+            <h2 id="scoreModalTitle">录入成绩</h2>
+            <span onclick="closeScoreModal()" style="font-size: 28px; cursor: pointer; color: #7f8c8d;">&times;</span>
+        </div>
+        
+        <form id="scoreForm" method="POST" action="{{ url_for('create_score') }}">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                <div class="form-group">
+                    <label for="student_id">学生 <span style="color: red;">*</span></label>
+                    <select id="student_id" name="student_id" required>
+                        <option value="">请选择学生</option>
+                        {% for student in students %}
+                        <option value="{{ student[0] }}">{{ student[2] }} - {{ student[3] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="course_id">课程 <span style="color: red;">*</span></label>
+                    <select id="course_id" name="course_id" required>
+                        <option value="">请选择课程</option>
+                        {% for course in courses %}
+                        <option value="{{ course[0] }}">{{ course[1] }} - {{ course[2] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                <div class="form-group">
+                    <label for="score">成绩 <span style="color: red;">*</span></label>
+                    <input type="number" id="score" name="score" required min="0" max="100" step="0.1" placeholder="0-100">
+                </div>
+                
+                <div class="form-group">
+                    <label for="exam_type">考试类型</label>
+                    <select id="exam_type" name="exam_type">
+                        <option value="期末考试">期末考试</option>
+                        <option value="期中考试">期中考试</option>
+                        <option value="平时成绩">平时成绩</option>
+                        <option value="实验成绩">实验成绩</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                <div class="form-group">
+                    <label for="academic_year">学年</label>
+                    <input type="text" id="academic_year" name="academic_year" placeholder="如: 2023-2024" value="2023-2024">
+                </div>
+                
+                <div class="form-group">
+                    <label for="semester">学期</label>
+                    <select id="semester" name="semester">
+                        <option value="春季学期">春季学期</option>
+                        <option value="秋季学期" selected>秋季学期</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="remarks">备注</label>
+                <textarea id="remarks" name="remarks" rows="3" placeholder="请输入备注信息"></textarea>
+            </div>
+            
+            <div class="actions" style="justify-content: center; gap: 20px; margin-top: 30px;">
+                <button type="submit" class="btn btn-success">保存成绩信息</button>
+                <button type="button" class="btn btn-secondary" onclick="closeScoreModal()">取消</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.modal {
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 2% auto;
+    padding: 30px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.search-advanced {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    border: 1px solid #e1e8ed;
+}
+
+.table tbody tr:hover {
+    background-color: #f0f8ff;
+}
+
+.score-high { color: #27ae60; font-weight: bold; }
+.score-medium { color: #f39c12; font-weight: bold; }
+.score-low { color: #3498db; font-weight: bold; }
+.score-fail { color: #e74c3c; font-weight: bold; }
+</style>
+
+<script>
+let currentEditingScoreId = null;
+
+function openScoreModal(scoreId = null) {
+    currentEditingScoreId = scoreId;
+    const modal = document.getElementById('scoreModal');
+    const title = document.getElementById('scoreModalTitle');
+    const form = document.getElementById('scoreForm');
+    
+    if (scoreId) {
+        title.textContent = '编辑成绩';
+        // 这里应该加载成绩数据到表单
+        // 简化实现
+        console.log('编辑成绩功能待完善');
+    } else {
+        title.textContent = '录入成绩';
+        form.reset();
+        // 设置默认值
+        document.getElementById('academic_year').value = '2023-2024';
+        document.getElementById('semester').value = '秋季学期';
+    }
+    
+    modal.style.display = 'block';
+}
+
+function closeScoreModal() {
+    document.getElementById('scoreModal').style.display = 'none';
+    document.getElementById('scoreForm').reset();
+    currentEditingScoreId = null;
+}
+
+function editScore(scoreId) {
+    window.location.href = `/scores/edit/${scoreId}`;
+}
+
+function deleteScore(scoreId, studentName) {
+    if (confirm(`确定要删除学生 "${studentName}" 的成绩记录吗？\n\n此操作不可恢复！`)) {
+        window.location.href = `/scores/delete/${scoreId}`;
+    }
+}
+
+// 点击模态框外部关闭
+window.onclick = function(event) {
+    const modal = document.getElementById('scoreModal');
+    if (event.target === modal) {
+        closeScoreModal();
+    }
+}
+</script>
+{% endblock %}

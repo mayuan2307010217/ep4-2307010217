@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if action == 'create' %}添加用户{% else %}编辑用户{% endif %} - 学生信息管理系统
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div style="max-width: 500px; margin: 0 auto;">
+        <h2 style="margin-bottom: 30px; color: #2c3e50;">
+            {% if action == 'create' %}添加用户{% else %}编辑用户{% endif %}
+        </h2>
+        
+        <form method="POST">
+            <div class="form-group">
+                <label for="username">用户名：</label>
+                <input type="text" id="username" name="username" required 
+                       value="{% if user %}{{ user[1] }}{% endif %}" 
+                       {% if action == 'edit' %}readonly{% endif %}>
+                {% if action == 'edit' %}
+                    <small style="color: #7f8c8d;">用户名不可修改</small>
+                {% endif %}
+            </div>
+            
+            {% if action == 'create' %}
+            <div class="form-group">
+                <label for="password">密码：</label>
+                <input type="password" id="password" name="password" required placeholder="请输入密码">
+            </div>
+            {% endif %}
+            
+            <div class="form-group">
+                <label for="email">邮箱：</label>
+                <input type="email" id="email" name="email" 
+                       value="{% if user %}{{ user[3] or '' }}{% endif %}" 
+                       placeholder="请输入邮箱地址">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">电话：</label>
+                <input type="tel" id="phone" name="phone" 
+                       value="{% if user %}{{ user[4] or '' }}{% endif %}" 
+                       placeholder="请输入电话号码">
+            </div>
+            
+            <div class="actions" style="justify-content: center; gap: 20px;">
+                <button type="submit" class="btn btn-success">
+                    {% if action == 'create' %}添加用户{% else %}更新信息{% endif %}
+                </button>
+                <a href="{{ url_for('users') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

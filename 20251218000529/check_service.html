@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API服务状态检查</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        pre { background: #f8f9fa; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🚀 API服务状态检查</h1>
+    <div id="status"></div>
+    
+    <h2>📊 快速测试</h2>
+    <button onclick="testAPI()">测试所有API端点</button>
+    <div id="test-results"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:5001/api';
+        
+        async function checkStatus() {
+            const statusDiv = document.getElementById('status');
+            
+            try {
+                // 测试基础连接
+                const response = await fetch(`${API_BASE}/stats`);
+                if (response.ok) {
+                    const data = await response.json();
+                    statusDiv.innerHTML = `
+                        <div class="status success">✅ API服务正常运行</div>
+                        <div class="status info">📊 系统统计信息:</div>
+                        <pre>${JSON.stringify(data.data, null, 2)}</pre>
+                    `;
+                } else {
+                    statusDiv.innerHTML = '<div class="status error">❌ API服务响应异常</div>';
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `
+                    <div class="status error">❌ 无法连接到API服务</div>
+                    <div class="status info">📋 请检查:</div>
+                    <ul>
+                        <li>API服务是否在运行 (python api_service.py)</li>
+                        <li>服务地址是否正确 (http://localhost:5001)</li>
+                        <li>网络连接是否正常</li>
+                    </ul>
+                `;
+            }
+        }
+        
+        async function testAPI() {
+            const resultsDiv = document.getElementById('test-results');
+            resultsDiv.innerHTML = '<div class="status info">🔄 正在测试API端点...</div>';
+            
+            const endpoints = [
+                { url: '/docs', name: 'API文档' },
+                { url: '/stats', name: '统计信息' },
+                { url: '/users', name: '用户列表' },
+                { url: '/students', name: '学生列表' }
+            ];
+            
+            let results = '<h3>测试结果:</h3>';
+            
+            for (const endpoint of endpoints) {
+                try {
+                    const response = await fetch(`${API_BASE}${endpoint.url}`);
+                    const status = response.ok ? '✅ 成功' : '❌ 失败';
+                    const statusClass = response.ok ? 'success' : 'error';
+                    results += `<div class="status ${statusClass}">${status} - ${endpoint.name} (${endpoint.url}): ${response.status}</div>`;
+                } catch (error) {
+                    results += `<div class="status error">❌ 失败 - ${endpoint.name} (${endpoint.url}): ${error.message}</div>`;
+                }
+            }
+            
+            resultsDiv.innerHTML = results;
+        }
+        
+        // 页面加载时检查状态
+        checkStatus();
+    </script>
+</body>
+</html>

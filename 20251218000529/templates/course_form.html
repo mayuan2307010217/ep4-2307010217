@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if action == 'create' %}添加课程{% else %}编辑课程{% endif %} - 学生信息管理系统
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div style="max-width: 600px; margin: 0 auto;">
+        <h2 style="margin-bottom: 30px; color: #2c3e50;">
+            {% if action == 'create' %}添加课程{% else %}编辑课程{% endif %}
+        </h2>
+        
+        <form method="POST">
+            <div class="form-group">
+                <label for="course_code">课程代码 <span style="color: red;">*</span></label>
+                <input type="text" id="course_code" name="course_code" required 
+                       value="{% if course %}{{ course[1] }}{% endif %}" 
+                       placeholder="如: CS101">
+            </div>
+            
+            <div class="form-group">
+                <label for="course_name">课程名称 <span style="color: red;">*</span></label>
+                <input type="text" id="course_name" name="course_name" required 
+                       value="{% if course %}{{ course[2] }}{% endif %}" 
+                       placeholder="如: 计算机科学导论">
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                <div class="form-group">
+                    <label for="credit">学分</label>
+                    <input type="number" id="credit" name="credit" min="1" max="10" 
+                           value="{% if course %}{{ course[4] }}{% else %}3{% endif %}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="course_type">课程类型</label>
+                    <select id="course_type" name="course_type">
+                        <option value="必修" {% if course and course[5] == '必修' %}selected{% endif %}>必修</option>
+                        <option value="选修" {% if course and course[5] == '选修' %}selected{% endif %}>选修</option>
+                        <option value="实践" {% if course and course[5] == '实践' %}selected{% endif %}>实践</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">课程描述</label>
+                <textarea id="description" name="description" rows="4" 
+                          placeholder="请输入课程描述信息">{% if course %}{{ course[6] or '' }}{% endif %}</textarea>
+            </div>
+            
+            <div class="actions" style="justify-content: center; gap: 20px;">
+                <button type="submit" class="btn btn-success">
+                    {% if action == 'create' %}添加课程{% else %}更新信息{% endif %}
+                </button>
+                <a href="{{ url_for('courses') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="main-content">
+    <div class="welcome-section">
+        <h1>欢迎使用学生信息管理系统</h1>
+        <p>这是一个完整的学生信息管理解决方案，支持用户注册、学生信息管理等核心功能。</p>
+    </div>
+    
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon">👥</div>
+            <h3>用户管理</h3>
+            <p>支持用户注册、登录，以及用户信息的增删改查操作。</p>
+            <a href="{{ url_for('login') }}" class="btn btn-success">立即开始</a>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">📚</div>
+            <h3>学生信息</h3>
+            <p>完整的学生信息管理，包括基本信息、学业信息等。</p>
+            <a href="{{ url_for('login') }}" class="btn btn-success">管理学生</a>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">🔍</div>
+            <h3>数据查询</h3>
+            <p>快速搜索和筛选功能，轻松找到需要的信息。</p>
+            <a href="{{ url_for('login') }}" class="btn btn-success">开始查询</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
